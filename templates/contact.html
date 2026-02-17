@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="page">
+  <section class="content-card">
+    <h1>Contact Us</h1>
+    <p>Have a question or want to collaborate? Reach out below.</p>
+
+    <form id="contactForm" class="contact-form">
+      <label class="field">
+        <span>Name</span>
+        <input type="text" name="name" required />
+      </label>
+      <label class="field">
+        <span>Email</span>
+        <input type="email" name="email" required />
+      </label>
+      <label class="field">
+        <span>Subject</span>
+        <input type="text" name="subject" required />
+      </label>
+      <label class="field field-wide">
+        <span>Message</span>
+        <textarea name="message" rows="5" required></textarea>
+      </label>
+      <button type="submit" class="primary-btn">Send Message</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CurricuForge</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-left">
+        <!-- LOGO -->
+        <img src="{{ url_for('static', filename='logo-mark.svg') }}"
+             alt="CurricuForge Logo"
+             class="logo-icon">
+
+        <span class="nav-logo-text">CurricuForge</span>
+    </div>
+
+    <div class="nav-links">
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">Home</a>
+        <a href="/generator" class="{% if request.path == '/generator' %}active{% endif %}">Generator</a>
+        <a href="/about" class="{% if request.path == '/about' %}active{% endif %}">About</a>
+        <a href="/contact" class="{% if request.path == '/contact' %}active{% endif %}">Contact</a>
+    </div>
+</nav>
+
+
+{% block content %}{% endblock %}
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

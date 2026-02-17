@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<main class="page">
+  <section class="app-card">
+    <header class="hero">
+      <h1>CurricuForge Generator</h1>
+      <p class="subtitle">Design semester-ready curricula with local GenAI in minutes.</p>
+    </header>
+
+    <section class="form-grid">
+      <label class="field">
+        <span>Skill / Domain</span>
+        <input id="skill" type="text" placeholder="e.g. Machine Learning" />
+      </label>
+
+      <label class="field">
+        <span>Education Level</span>
+        <select id="level">
+          <option value="">Select level</option>
+          <option value="Diploma">Diploma</option>
+          <option value="BTech">BTech</option>
+          <option value="Masters">Masters</option>
+          <option value="Certification">Certification</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Number of Semesters</span>
+        <input id="semesters" type="number" min="1" max="12" placeholder="e.g. 6" />
+      </label>
+
+      <label class="field">
+        <span>Weekly Hours</span>
+        <input id="hours" type="text" placeholder="e.g. 20 or 20-25" />
+      </label>
+
+      <label class="field field-wide">
+        <span>Industry Focus</span>
+        <input id="industry" type="text" placeholder="e.g. Healthcare, FinTech, Manufacturing" />
+      </label>
+    </section>
+
+    <div class="actions">
+      <button id="generateBtn" class="primary-btn" onclick="generateCurriculum()">Generate Curriculum</button>
+      <a id="downloadLink" class="download-link" aria-disabled="true">
+        <button id="downloadBtn" class="secondary-btn" type="button" disabled title="Generate curriculum first">Download PDF</button>
+      </a>
+    </div>
+
+    <p id="generationStatus" class="status-text">Ready to generate curriculum.</p>
+
+    <p id="loadingText" class="loading-text" style="display:none;">
+      <span class="spinner" aria-hidden="true"></span>
+      ⏳ Generating curriculum using AI...
+    </p>
+
+    <p id="errorBox" class="error-box" style="display:none;"></p>
+
+    <section id="output" class="output"></section>
+  </section>
+</main>
+{% endblock %}
