@@ -82,7 +82,7 @@ The system dynamically adapts to academic constraints instead of relying on fixe
 
 ## 🚀 How to Run the Project Locally
 
-### 1️⃣ Clone the repository
+1️⃣ Clone the repository
 ```bash
 git clone https://github.com/Ananya-2486/CurricuForge.git
 cd CurricuForge
