@@ -18,6 +18,24 @@ function setStatus(message) {
   status.textContent = message;
 }
 
+function startProgressiveStatus() {
+  const stages = [
+    { delay: 0, message: "Generating semester structure..." },
+    { delay: 9000, message: "Generating topics..." },
+    { delay: 22000, message: "Finalizing curriculum..." },
+  ];
+
+  const timers = stages.map((stage) =>
+    setTimeout(() => {
+      setStatus(stage.message);
+    }, stage.delay)
+  );
+
+  return () => {
+    timers.forEach((timer) => clearTimeout(timer));
+  };
+}
+
 function setFormDisabled(disabled) {
   const controls = document.querySelectorAll("#skill, #level, #semesters, #hours, #industry");
   if (!controls.length) return;
@@ -90,44 +108,39 @@ function syncGenerateButtonState(showInlineFeedback = false) {
 }
 
 function createSemesterAccordion(semesterData, isOpen) {
-  const item = document.createElement("article");
-  item.className = "accordion-item";
-  if (isOpen) item.classList.add("open");
+  const card = document.createElement("article");
+  card.className = "semester-card";
 
-  const toggle = document.createElement("button");
-  toggle.className = "accordion-btn";
-  toggle.type = "button";
-  toggle.textContent = `Semester ${semesterData.semester}`;
-  toggle.addEventListener("click", () => {
-    item.classList.toggle("open");
-  });
+  const semesterHeader = document.createElement("h3");
+  semesterHeader.textContent = `Semester ${semesterData.semester}`;
 
-  const content = document.createElement("div");
-  content.className = "accordion-content";
-
-  const card = document.createElement("div");
-  card.className = "course-card";
-
-  const title = document.createElement("h3");
-  title.textContent = semesterData.course_name;
+  const courseTitle = document.createElement("h4");
+  courseTitle.textContent = semesterData.course_name;
 
   const meta = document.createElement("p");
-  meta.className = "course-meta";
-  meta.innerHTML = `Credits: ${semesterData.credits}<br>Weekly Contact Hours: ${semesterData.weekly_hours}<br>Assessment: Continuous + Project-based`;
+  meta.className = "meta";
+  meta.textContent = `Credits: ${semesterData.credits} · Weekly Hours: ${semesterData.weekly_hours} · Assessment: ${semesterData.assessment_method || "Continuous + Project-based"}`;
 
-  const topicsHeading = document.createElement("h4");
+  const topicsHeading = document.createElement("strong");
   topicsHeading.textContent = "Topics";
-  const topicsWrap = document.createElement("div");
-  topicsWrap.className = "topics";
+  topicsHeading.style.display = "block";
+  topicsHeading.style.marginTop = "12px";
+  topicsHeading.style.marginBottom = "8px";
+
+  const topicsList = document.createElement("ul");
+  topicsList.className = "outcomes";
   semesterData.topics.forEach((topic) => {
-    const pill = document.createElement("span");
-    pill.className = "topic-pill";
-    pill.textContent = topic;
-    topicsWrap.appendChild(pill);
+    const li = document.createElement("li");
+    li.textContent = topic;
+    topicsList.appendChild(li);
   });
 
-  const outcomesHeading = document.createElement("h4");
+  const outcomesHeading = document.createElement("strong");
   outcomesHeading.textContent = "Learning Outcomes";
+  outcomesHeading.style.display = "block";
+  outcomesHeading.style.marginTop = "12px";
+  outcomesHeading.style.marginBottom = "8px";
+
   const outcomesList = document.createElement("ul");
   outcomesList.className = "outcomes";
   semesterData.learning_outcomes.forEach((outcome) => {
@@ -136,26 +149,37 @@ function createSemesterAccordion(semesterData, isOpen) {
     outcomesList.appendChild(li);
   });
 
-  card.appendChild(title);
+  card.appendChild(semesterHeader);
+  card.appendChild(courseTitle);
   card.appendChild(meta);
   card.appendChild(topicsHeading);
-  card.appendChild(topicsWrap);
+  card.appendChild(topicsList);
   card.appendChild(outcomesHeading);
   card.appendChild(outcomesList);
-  content.appendChild(card);
 
-  item.appendChild(toggle);
-  item.appendChild(content);
-  return item;
+  return card;
 }
 
 function renderOutput(structured) {
   const output = document.getElementById("output");
   output.innerHTML = "";
 
+  // Add learning progression roadmap
+  const roadmap = document.createElement("div");
+  roadmap.className = "roadmap";
+  roadmap.innerHTML = `
+    <h3>📘 Learning Progression Overview</h3>
+    <ul>
+      <li><strong>Semesters 1–2:</strong> Build strong foundations and core concepts</li>
+      <li><strong>Semesters 3–4:</strong> Learn advanced techniques and domain depth</li>
+      <li><strong>Semesters 5–6:</strong> Apply knowledge to real-world, industry-aligned problems</li>
+    </ul>
+  `;
+  output.appendChild(roadmap);
+
   const semesters = Array.isArray(structured?.semesters) ? structured.semesters : [];
-  semesters.forEach((semesterData, index) => {
-    output.appendChild(createSemesterAccordion(semesterData, index === 0));
+  semesters.forEach((semesterData) => {
+    output.appendChild(createSemesterAccordion(semesterData, false));
   });
 
   const capstone = structured?.capstone;
@@ -178,16 +202,51 @@ function renderOutput(structured) {
       list.appendChild(li);
     });
 
+    const skillsHeading = document.createElement("h4");
+    skillsHeading.textContent = "Key Skills Gained";
+
+    const skillsList = document.createElement("ul");
+    skillsList.className = "outcomes";
+    (capstone.key_skills_gained || []).forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      skillsList.appendChild(li);
+    });
+
+    const deliverablesHeading = document.createElement("h4");
+    deliverablesHeading.textContent = "Expected Deliverables";
+
     capstoneCard.appendChild(title);
     capstoneCard.appendChild(description);
+    capstoneCard.appendChild(skillsHeading);
+    capstoneCard.appendChild(skillsList);
+    capstoneCard.appendChild(deliverablesHeading);
     capstoneCard.appendChild(list);
     output.appendChild(capstoneCard);
+  }
+
+  const industrySummary = structured?.industry_readiness_summary;
+  if (industrySummary) {
+    const summaryCard = document.createElement("article");
+    summaryCard.className = "capstone-card industry-summary";
+
+    const summaryTitle = document.createElement("h3");
+    summaryTitle.className = "capstone-title";
+    summaryTitle.textContent = "🎯 Industry Readiness Summary";
+
+    const summaryBody = document.createElement("p");
+    summaryBody.textContent = industrySummary;
+    summaryBody.style.lineHeight = "1.6";
+
+    summaryCard.appendChild(summaryTitle);
+    summaryCard.appendChild(summaryBody);
+    output.appendChild(summaryCard);
   }
 }
 
 async function generateCurriculum() {
   const btn = document.getElementById("generateBtn");
-  const loading = document.getElementById("loadingText");
+  const loading = document.getElementById("loading");
 
   if (!btn || !loading) return;
 
@@ -202,9 +261,9 @@ async function generateCurriculum() {
 
   setFormDisabled(true);
   btn.disabled = true;
-  btn.innerText = "Generating curriculum...";
-  loading.style.display = "flex";
-  setStatus("Generating curriculum using AI...");
+  btn.innerText = "Generating...";
+  loading.classList.remove("hidden");
+  const stopProgressiveStatus = startProgressiveStatus();
 
   try {
     const res = await fetch("/generate", {
@@ -233,10 +292,11 @@ async function generateCurriculum() {
     showError(err.message || "Generation failed. Please try again.");
     setStatus("Generation failed. Verify Ollama and try again.");
   } finally {
+    stopProgressiveStatus();
     setFormDisabled(false);
     btn.disabled = false;
     btn.innerText = "Generate Curriculum";
-    loading.style.display = "none";
+    loading.classList.add("hidden");
     syncGenerateButtonState(false);
   }
 }

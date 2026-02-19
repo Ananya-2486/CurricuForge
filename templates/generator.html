@@ -6,6 +6,7 @@
     <header class="hero">
       <h1>CurricuForge Generator</h1>
       <p class="subtitle">Design semester-ready curricula with local GenAI in minutes.</p>
+      <p class="subtitle">See how the subject progresses from fundamentals to industry-ready skills.</p>
     </header>
 
     <section class="form-grid">
@@ -48,12 +49,12 @@
       </a>
     </div>
 
-    <p id="generationStatus" class="status-text">Ready to generate curriculum.</p>
+    <div id="loading" class="loading hidden">
+      <div class="spinner"></div>
+      <p>Designing semester-wise curriculum using GenAI…</p>
+    </div>
 
-    <p id="loadingText" class="loading-text" style="display:none;">
-      <span class="spinner" aria-hidden="true"></span>
-      ⏳ Generating curriculum using AI...
-    </p>
+    <p id="generationStatus" class="status-text">Ready to generate curriculum.</p>
 
     <p id="errorBox" class="error-box" style="display:none;"></p>
 

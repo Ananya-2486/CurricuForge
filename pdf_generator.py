@@ -51,7 +51,59 @@ def generate_pdf(structured, metadata=None):
         fontSize=10,
         leading=14,
     )
+    subtitle_style = ParagraphStyle(
+        "SubtitleStyle",
+        parent=styles["Normal"],
+        fontSize=12,
+        leading=16,
+        textColor=colors.HexColor("#6366F1"),
+        alignment=1,  # Center
+    )
+    centered_style = ParagraphStyle(
+        "CenteredStyle",
+        parent=styles["Normal"],
+        fontSize=11,
+        leading=15,
+        textColor=colors.HexColor("#475569"),
+        alignment=1,  # Center
+    )
 
+    # TITLE PAGE
+    story = [
+        Spacer(1, 60),
+        Paragraph("CurricuForge", title_style),
+        Spacer(1, 6),
+        Paragraph("AI-Assisted Curriculum Design Platform", subtitle_style),
+        Spacer(1, 40),
+        Paragraph(
+            f"<b>Program:</b> {metadata.get('level', 'N/A')} in {metadata.get('skill', 'N/A')}",
+            centered_style
+        ),
+        Spacer(1, 10),
+        Paragraph(
+            f"<b>Industry Focus:</b> {metadata.get('industry', 'General')}",
+            centered_style
+        ),
+        Spacer(1, 10),
+        Paragraph(
+            f"<b>Duration:</b> {metadata.get('semesters', 'N/A')} Semesters · {metadata.get('weekly_hours', 'N/A')} Hours/Week",
+            centered_style
+        ),
+        Spacer(1, 60),
+        Paragraph(
+            f"<i>Generated on {datetime.now().strftime('%B %d, %Y at %H:%M')}</i>",
+            ParagraphStyle(
+                "FooterStyle",
+                parent=styles["Normal"],
+                fontSize=9,
+                textColor=colors.HexColor("#94A3B8"),
+                alignment=1,
+            )
+        ),
+        Spacer(1, 100),
+    ]
+
+    # METADATA TABLE
     metadata_table = Table(
         [
             ["Skill / Domain", metadata.get("skill", "")],
@@ -77,14 +129,13 @@ def generate_pdf(structured, metadata=None):
         )
     )
 
-    story = [
-        Paragraph("CurricuForge - AI Generated Curriculum", title_style),
+    # CURRICULUM DETAILS
+    story.extend([
+        Paragraph("Program Structure", h2_style),
         Spacer(1, 8),
-        Paragraph(f"Generated on: {datetime.now().strftime('%d %b %Y %H:%M')}", body_style),
-        Spacer(1, 10),
         metadata_table,
-        Spacer(1, 16),
-    ]
+        Spacer(1, 20),
+    ])
 
     semesters = structured.get("semesters", []) if isinstance(structured, dict) else []
     for semester in semesters:
@@ -95,6 +146,7 @@ def generate_pdf(structured, metadata=None):
             ["Course", semester.get("course_name", "")],
             ["Credits", str(semester.get("credits", 4))],
             ["Weekly Hours", str(semester.get("weekly_hours", ""))],
+            ["Assessment Method", semester.get("assessment_method", "")],
             ["Topics", _safe_join(semester.get("topics", []))],
             ["Learning Outcomes", _safe_join(semester.get("learning_outcomes", []))],
         ]
@@ -125,6 +177,7 @@ def generate_pdf(structured, metadata=None):
         [
             ["Title", capstone.get("title", "")],
             ["Description", capstone.get("description", "")],
+            ["Key Skills Gained", _safe_join(capstone.get("key_skills_gained", []))],
             ["Deliverables", _safe_join(capstone.get("deliverables", []))],
         ],
         colWidths=[42 * mm, 126 * mm],
@@ -144,6 +197,16 @@ def generate_pdf(structured, metadata=None):
         )
     )
     story.append(capstone_table)
+
+    industry_summary = structured.get("industry_readiness_summary", "") if isinstance(structured, dict) else ""
+    if industry_summary:
+        story.extend(
+            [
+                Spacer(1, 12),
+                Paragraph("Industry Readiness Summary", h2_style),
+                Paragraph(industry_summary, body_style),
+            ]
+        )
 
     doc.build(story)
     return filename
